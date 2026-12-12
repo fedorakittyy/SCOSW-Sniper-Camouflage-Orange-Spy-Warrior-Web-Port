@@ -1,0 +1,112 @@
+{
+  "version": "1.0",
+  "game": "Sniper Simulator 2026",
+  "files": {
+    "data": {
+      "filename": "BuildWebGL.data",
+      "size": 266492709,
+      "sha256": "0506385e2e90cd9254e78841c822886975748c51988bfbd7610088bf45c24796",
+      "chunkSize": 20971520,
+      "parts": [
+        {
+          "name": "BuildWebGL.data.part00",
+          "size": 20971520,
+          "sha256": "858a83b55b9a2732118c39bd725d4767ec6d067f7930fb2f37970bc286d38834"
+        },
+        {
+          "name": "BuildWebGL.data.part01",
+          "size": 20971520,
+          "sha256": "c08892dd734104a476ae804ec0dba48dc4d8bd18bb840617a49a79c31933e698"
+        },
+        {
+          "name": "BuildWebGL.data.part02",
+          "size": 20971520,
+          "sha256": "1c819afd0e335e199a956ae194cb18642bbc07faadf41a8db89368459100a585"
+        },
+        {
+          "name": "BuildWebGL.data.part03",
+          "size": 20971520,
+          "sha256": "a7f51dc7a3119b03b2674ec71ded2fb29c6a3c101a8f339c615653090cc184fc"
+        },
+        {
+          "name": "BuildWebGL.data.part04",
+          "size": 20971520,
+          "sha256": "21bd9ef1aa374e94f32fbe08dbd403c5d13ded41f5cc7712a7944a33ed1f35d7"
+        },
+        {
+          "name": "BuildWebGL.data.part05",
+          "size": 20971520,
+          "sha256": "a30d71d685238f774b5bb0eb72f6997b7f2007f00209462c6142b1fcca740d7b"
+        },
+        {
+          "name": "BuildWebGL.data.part06",
+          "size": 20971520,
+          "sha256": "b5c387f0f5443935968a1c3ff32927b714351e7cdb2d38cb55c6a00e379343fa"
+        },
+        {
+          "name": "BuildWebGL.data.part07",
+          "size": 20971520,
+          "sha256": "9b5c401cc641668e44eeba928f78f506dcae3aefac9062d48c80510659789998"
+        },
+        {
+          "name": "BuildWebGL.data.part08",
+          "size": 20971520,
+          "sha256": "99f3c1e151d7ad389052d8a19117080f68c96b01d7a3679c29eb0cab91260f4c"
+        },
+        {
+          "name": "BuildWebGL.data.part09",
+          "size": 20971520,
+          "sha256": "29e179c15b2d58abea4834db5ae57a3dd40a88c1642b4542ff3afa8719ae0331"
+        },
+        {
+          "name": "BuildWebGL.data.part10",
+          "size": 20971520,
+          "sha256": "39ceb10c0a9c2511c8f3a62edb180a2153a43f937cdecab3005236acecbcf5a3"
+        },
+        {
+          "name": "BuildWebGL.data.part11",
+          "size": 20971520,
+          "sha256": "0dfe2be0e569a7b105d8181eca9126238a7bc0710b7f9c7faee10c226d768567"
+        },
+        {
+          "name": "BuildWebGL.data.part12",
+          "size": 14834469,
+          "sha256": "2aba3205ec53f1acad71673d82207abeab021dc7f1f4930cd06bafbc6d707f81"
+        }
+      ]
+    },
+    "wasm": {
+      "filename": "BuildWebGL.wasm",
+      "size": 87781930,
+      "sha256": "3f0e2ee57cdfad5006c4bbc17f53772136d7258469c3ae6cf212fce5ed413a3d",
+      "chunkSize": 20971520,
+      "parts": [
+        {
+          "name": "BuildWebGL.wasm.part00",
+          "size": 20971520,
+          "sha256": "c4597cdbfd51744b9151bb3223b176a9ccc7e21356178a45dbf0c47d808944b9"
+        },
+        {
+          "name": "BuildWebGL.wasm.part01",
+          "size": 20971520,
+          "sha256": "21b895da66885e4559ff083dcf1fcb56b35672962cede2a4176931118408486b"
+        },
+        {
+          "name": "BuildWebGL.wasm.part02",
+          "size": 20971520,
+          "sha256": "1f6befc51759174a038eaed4cdaf0e62ea05422a47f7322e393b559f350de9e2"
+        },
+        {
+          "name": "BuildWebGL.wasm.part03",
+          "size": 20971520,
+          "sha256": "8cc514344831fc0e2b4f2b6a6af14ca5c23c08a93bc0d2fa4f001f518d247ee9"
+        },
+        {
+          "name": "BuildWebGL.wasm.part04",
+          "size": 3895850,
+          "sha256": "ea21d2c2855dff4d5ed08d466b9825827f5db9aa7451e36a07f7b499f27344bc"
+        }
+      ]
+    }
+  }
+}

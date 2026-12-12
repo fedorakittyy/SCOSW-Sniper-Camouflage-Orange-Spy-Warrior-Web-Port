@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>Sniper Simulator 2026</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+        background: #090a0f;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: #f0f3f6;
+        user-select: none;
+      }
+      #unity-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #unity-canvas {
+        width: 100% !important;
+        height: 100% !important;
+        display: block;
+        background: #000;
+        outline: none;
+      }
+      #loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(circle at center, #141923 0%, #080a0f 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        transition: opacity 0.5s ease;
+      }
+      .loading-card {
+        width: 90%;
+        max-width: 480px;
+        background: rgba(18, 22, 31, 0.85);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        padding: 32px 28px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 30px rgba(66, 153, 225, 0.15);
+        text-align: center;
+        backdrop-filter: blur(10px);
+      }
+      .title {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #fff;
+        margin-bottom: 6px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+      }
+      .subtitle {
+        font-size: 13px;
+        color: #718096;
+        letter-spacing: 0.5px;
+        margin-bottom: 24px;
+      }
+      .progress-container {
+        width: 100%;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 5px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 14px;
+      }
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #3182ce, #63b3ed, #00e5ff);
+        border-radius: 5px;
+        transition: width 0.15s ease-out;
+        box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+      }
+      .status-text {
+        font-size: 13px;
+        color: #a0aec0;
+        margin-bottom: 6px;
+        min-height: 18px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .details-text {
+        font-size: 11px;
+        color: #4a5568;
+        font-family: monospace;
+      }
+      .error-box {
+        display: none;
+        margin-top: 16px;
+        padding: 12px;
+        background: rgba(229, 62, 62, 0.15);
+        border: 1px solid rgba(229, 62, 62, 0.3);
+        border-radius: 6px;
+        color: #feb2b2;
+        font-size: 12px;
+        text-align: left;
+        word-break: break-all;
+      }
+      #menu-hint {
+        position: fixed;
+        bottom: 14px;
+        right: 16px;
+        z-index: 50;
+        pointer-events: none;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace, sans-serif;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        color: rgba(255, 255, 255, 0.85);
+        background: rgba(10, 14, 22, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        padding: 5px 12px;
+        border-radius: 6px;
+        backdrop-filter: blur(6px);
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        user-select: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="unity-container">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+    </div>
+
+    <div id="menu-hint">= for menu</div>
+
+    <div id="loading-overlay">
+      <div class="loading-card">
+        <div class="title">Sniper Simulator 2026</div>
+        <div class="subtitle">Direct Server Deployment</div>
+        <div class="progress-container">
+          <div id="progress-bar" class="progress-bar"></div>
+        </div>
+        <div id="status-text" class="status-text">Initializing loader...</div>
+        <div id="details-text" class="details-text">0%</div>
+        <div id="error-box" class="error-box"></div>
+      </div>
+    </div>
+
+    <script src="Build/BuildWebGL.loader.js"></script>
+    <script>
+      (async function() {
+        const progressBar = document.getElementById("progress-bar");
+        const statusText = document.getElementById("status-text");
+        const detailsText = document.getElementById("details-text");
+        const loadingOverlay = document.getElementById("loading-overlay");
+        const errorBox = document.getElementById("error-box");
+        const canvas = document.querySelector("#unity-canvas");
+
+        function setStatus(status, percent, details) {
+          if (status !== undefined) statusText.textContent = status;
+          if (percent !== undefined) {
+            const clamped = Math.max(0, Math.min(100, percent));
+            progressBar.style.width = clamped + "%";
+            detailsText.textContent = details ? details : (clamped.toFixed(0) + "%");
+          }
+        }
+
+        function showError(msg) {
+          console.error("Game Loader Error:", msg);
+          errorBox.style.display = "block";
+          errorBox.textContent = msg;
+          statusText.textContent = "Failed to load game";
+          statusText.style.color = "#fc8181";
+        }
+
+        // Check query parameters: ?split=1 forces split loading, ?split=0 forces single file
+        const urlParams = new URLSearchParams(window.location.search);
+        const forceSplit = urlParams.get("split") === "1";
+        const forceSingle = urlParams.get("split") === "0";
+
+        async function checkUrlExists(url) {
+          try {
+            const res = await fetch(url, { method: "HEAD" });
+            if (res.ok) return true;
+            if (res.status === 405) {
+              const rangeRes = await fetch(url, { headers: { Range: "bytes=0-0" } });
+              return rangeRes.ok;
+            }
+            return false;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        // Download split chunks in parallel with concurrency limit and progress tracking
+        async function fetchSplitFile(baseName, partNames, totalBytes, mimeType, label) {
+          const partBuffers = new Array(partNames.length);
+          const loadedBytesPerPart = new Array(partNames.length).fill(0);
+          let completedParts = 0;
+
+          function updateOverallProgress() {
+            const currentTotal = loadedBytesPerPart.reduce((a, b) => a + b, 0);
+            const percent = totalBytes > 0 ? (currentTotal / totalBytes) * 100 : (completedParts / partNames.length) * 100;
+            const mbLoaded = (currentTotal / (1024 * 1024)).toFixed(1);
+            const mbTotal = (totalBytes / (1024 * 1024)).toFixed(1);
+            setStatus(
+              `Downloading ${label} (${completedParts}/${partNames.length} parts)`,
+              percent,
+              `${mbLoaded} MB / ${mbTotal} MB (${percent.toFixed(0)}%)`
+            );
+          }
+
+          const concurrency = 4;
+          let queueIndex = 0;
+
+          async function worker() {
+            while (queueIndex < partNames.length) {
+              const idx = queueIndex++;
+              const partName = partNames[idx];
+              const partUrl = `Build/${partName}`;
+              
+              const res = await fetch(partUrl);
+              if (!res.ok) {
+                throw new Error(`Failed to download part ${partName} (HTTP ${res.status})`);
+              }
+
+              if (res.body && typeof ReadableStream !== "undefined") {
+                const reader = res.body.getReader();
+                const contentLength = +res.headers.get("Content-Length") || 0;
+                let receivedBytes = 0;
+                const chunks = [];
+
+                while (true) {
+                  const { done, value } = await reader.read();
+                  if (done) break;
+                  chunks.push(value);
+                  receivedBytes += value.length;
+                  loadedBytesPerPart[idx] = receivedBytes;
+                  updateOverallProgress();
+                }
+
+                // Combine chunks into single Uint8Array
+                const combined = new Uint8Array(receivedBytes);
+                let offset = 0;
+                for (const c of chunks) {
+                  combined.set(c, offset);
+                  offset += c.length;
+                }
+                partBuffers[idx] = combined.buffer;
+              } else {
+                const buf = await res.arrayBuffer();
+                partBuffers[idx] = buf;
+                loadedBytesPerPart[idx] = buf.byteLength;
+                updateOverallProgress();
+              }
+
+              completedParts++;
+              updateOverallProgress();
+            }
+          }
+
+          const workers = [];
+          for (let i = 0; i < Math.min(concurrency, partNames.length); i++) {
+            workers.push(worker());
+          }
+          await Promise.all(workers);
+
+          setStatus(`Assembling ${label}...`, 100, "Merging chunks");
+          const blob = new Blob(partBuffers, { type: mimeType });
+          return URL.createObjectURL(blob);
+        }
+
+        try {
+          setStatus("Checking game assets...", 5);
+
+          // 1. Resolve Data URL
+          let finalDataUrl = "Build/BuildWebGL.data";
+          const dataParts = [
+            "BuildWebGL.data.part00", "BuildWebGL.data.part01", "BuildWebGL.data.part02",
+            "BuildWebGL.data.part03", "BuildWebGL.data.part04", "BuildWebGL.data.part05",
+            "BuildWebGL.data.part06", "BuildWebGL.data.part07", "BuildWebGL.data.part08",
+            "BuildWebGL.data.part09", "BuildWebGL.data.part10", "BuildWebGL.data.part11",
+            "BuildWebGL.data.part12"
+          ];
+          const dataTotalBytes = 266492709;
+
+          let useSplitData = forceSplit;
+          if (!forceSplit && !forceSingle) {
+            const singleDataExists = await checkUrlExists(finalDataUrl);
+            if (!singleDataExists) {
+              console.log("Single BuildWebGL.data not found on server. Using split parts.");
+              useSplitData = true;
+            } else {
+              console.log("Found single BuildWebGL.data on server.");
+            }
+          }
+
+          if (useSplitData) {
+            finalDataUrl = await fetchSplitFile(
+              "BuildWebGL.data",
+              dataParts,
+              dataTotalBytes,
+              "application/octet-stream",
+              "Game Data"
+            );
+          }
+
+          // 2. Resolve Wasm URL
+          let finalCodeUrl = "Build/BuildWebGL.wasm";
+          const wasmParts = [
+            "BuildWebGL.wasm.part00", "BuildWebGL.wasm.part01", "BuildWebGL.wasm.part02",
+            "BuildWebGL.wasm.part03", "BuildWebGL.wasm.part04"
+          ];
+          const wasmTotalBytes = 87781930;
+
+          let useSplitWasm = forceSplit;
+          if (!forceSplit && !forceSingle) {
+            const singleWasmExists = await checkUrlExists(finalCodeUrl);
+            if (!singleWasmExists) {
+              console.log("Single BuildWebGL.wasm not found on server. Using split parts.");
+              useSplitWasm = true;
+            } else {
+              console.log("Found single BuildWebGL.wasm on server.");
+            }
+          }
+
+          if (useSplitWasm) {
+            finalCodeUrl = await fetchSplitFile(
+              "BuildWebGL.wasm",
+              wasmParts,
+              wasmTotalBytes,
+              "application/wasm",
+              "WebAssembly Code"
+            );
+          }
+
+          // 3. Launch Unity
+          setStatus("Launching Unity Engine...", 98, "Starting...");
+
+          createUnityInstance(canvas, {
+            dataUrl: finalDataUrl,
+            frameworkUrl: "Build/BuildWebGL.framework.js",
+            codeUrl: finalCodeUrl,
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: "TheOnlyWayOut",
+            productName: "Sniper Simulator 2026",
+            productVersion: "1",
+            showBanner: function(msg, type) {
+              console.log(`[Unity ${type}]: ${msg}`);
+            }
+          }, function(progress) {
+            // Unity loading progress (0.0 to 1.0)
+            const percent = Math.round(progress * 100);
+            setStatus("Loading engine...", percent, `${percent}%`);
+          }).then(function(instance) {
+            window.unityInstance = instance;
+            setStatus("Ready!", 100, "100%");
+            setTimeout(() => {
+              loadingOverlay.style.opacity = "0";
+              setTimeout(() => {
+                loadingOverlay.style.display = "none";
+              }, 500);
+            }, 300);
+          }).catch(function(err) {
+            showError("Unity Initialization Error: " + err);
+          });
+
+        } catch (err) {
+          showError(err.message || err);
+        }
+      })();
+    </script>
+  </body>
+</html>
